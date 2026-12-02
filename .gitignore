@@ -1,0 +1,30 @@
+# Python environment
+.venv/
+__pycache__/
+*.pyc
+
+# macOS files
+.DS_Store
+
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+
+# Datasets
+data/*.csv
+data/**/*.csv
+data/**/*.npz
+
+# Generated model artifacts
+models/*.joblib
+models/*.pkl
+
+# MLflow local storage
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Testing artifacts
+.coverage
+.pytest_cache/
