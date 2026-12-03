@@ -31,3 +31,6 @@ mlflow.db
 
 # Generated pipeline artifacts
 data/pipeline_run*/
+
+# Generated development datasets
+data/development/
