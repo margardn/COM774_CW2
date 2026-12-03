@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import numpy as np
 
@@ -5,7 +6,7 @@ from pathlib import Path
 from scipy import sparse
 
 # Locate the source files and prepared outputs.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 prepared = folder / "prepared_data"
 
 original = pd.read_csv(

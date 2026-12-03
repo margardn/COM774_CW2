@@ -1,8 +1,9 @@
+import os
 import pandas as pd
 from pathlib import Path
 
 # Locate files beside this script.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 input_file = folder / "incident_level.csv"
 
 df = pd.read_csv(

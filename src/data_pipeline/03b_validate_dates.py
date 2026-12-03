@@ -1,8 +1,9 @@
+import os
 import pandas as pd
 from pathlib import Path
 
 # Load the intermediate cleaned dataset.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 input_file = folder / "incident_event_log_cleaned.csv"
 
 # Treat identifier columns as text rather than numeric values.
@@ -102,11 +103,10 @@ print("\nValidation only. No files changed.")
 
 
 # Display date-validation results in a native Mac dialog.
-import subprocess
 from pathlib import Path
 
 display_data = pd.read_csv(
-    Path(__file__).resolve().parent / "incident_event_log_cleaned.csv",
+    Path(os.environ["PIPELINE_DATA_DIR"]).resolve() / "incident_event_log_cleaned.csv",
     low_memory=False
 )
 
@@ -168,21 +168,4 @@ display_message = (
     f"Validation only — no files changed."
 )
 
-subprocess.run(
-    [
-        "osascript",
-        "-e",
-        """
-        on run argv
-            tell application "System Events"
-                activate
-                display dialog (item 1 of argv) ¬
-                    with title "COM774 CW1 — Date validation" ¬
-                    buttons {"Done"} default button "Done"
-            end tell
-        end run
-        """,
-        display_message,
-    ],
-    check=True,
-)
+print(display_message)

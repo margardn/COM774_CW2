@@ -1,8 +1,9 @@
+import os
 import pandas as pd
 from pathlib import Path
 
 # Locate the existing files and create an output folder.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 output_folder = folder / "prepared_data"
 output_folder.mkdir(exist_ok=True)
 

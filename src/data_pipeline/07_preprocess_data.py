@@ -1,3 +1,4 @@
+import os
 import pandas as pd
 import numpy as np
 import joblib
@@ -10,7 +11,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 # Locate the split files.
-folder = Path(__file__).resolve().parent / "prepared_data"
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve() / "prepared_data"
 
 train = pd.read_csv(folder / "train_data.csv")
 test = pd.read_csv(folder / "test_data.csv")

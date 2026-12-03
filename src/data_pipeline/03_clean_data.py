@@ -1,8 +1,9 @@
+import os
 import pandas as pd
 from pathlib import Path
 
 # Locate input and output files beside this script.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 input_file = folder / "incident_event_log.csv"
 output_file = folder / "incident_event_log_cleaned.csv"
 
@@ -82,10 +83,9 @@ print(f"\nCleaned file saved to:\n{output_file}")
 
 
 # Display cleaning results in a native Mac dialog.
-import subprocess
 from pathlib import Path
 
-display_folder = Path(__file__).resolve().parent
+display_folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 
 display_raw = pd.read_csv(
     display_folder / "incident_event_log.csv",
@@ -141,21 +141,4 @@ display_message = (
     f"Saved file:\nincident_event_log_cleaned.csv"
 )
 
-subprocess.run(
-    [
-        "osascript",
-        "-e",
-        """
-        on run argv
-            tell application "System Events"
-                activate
-                display dialog (item 1 of argv) ¬
-                    with title "COM774 CW1 — Cleaning results" ¬
-                    buttons {"Done"} default button "Done"
-            end tell
-        end run
-        """,
-        display_message,
-    ],
-    check=True,
-)
+print(display_message)

@@ -1,8 +1,9 @@
+import os
 import pandas as pd
 from pathlib import Path
 
 # Locate the intermediate input and new incident-level output.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 input_file = folder / "incident_event_log_cleaned.csv"
 output_file = folder / "incident_level.csv"
 
@@ -128,10 +129,9 @@ print(f"\nSaved to:\n{output_file}")
 
 
 # Display incident-preparation results in a native Mac dialog.
-import subprocess
 from pathlib import Path
 
-display_folder = Path(__file__).resolve().parent
+display_folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 
 display_events = pd.read_csv(
     display_folder / "incident_event_log_cleaned.csv",
@@ -200,21 +200,4 @@ display_message = (
     f"Saved file:\nincident_level.csv"
 )
 
-subprocess.run(
-    [
-        "osascript",
-        "-e",
-        """
-        on run argv
-            tell application "System Events"
-                activate
-                display dialog (item 1 of argv) ¬
-                    with title "COM774 CW1 — Incident preparation" ¬
-                    buttons {"Done"} default button "Done"
-            end tell
-        end run
-        """,
-        display_message,
-    ],
-    check=True,
-)
+print(display_message)

@@ -28,3 +28,6 @@ mlflow.db
 # Testing artifacts
 .coverage
 .pytest_cache/
+
+# Generated pipeline artifacts
+data/pipeline_run*/

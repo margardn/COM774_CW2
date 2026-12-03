@@ -1,8 +1,9 @@
+import os
 import pandas as pd
 from pathlib import Path
 
 # Load the original dataset independently.
-folder = Path(__file__).resolve().parent
+folder = Path(os.environ["PIPELINE_DATA_DIR"]).resolve()
 df = pd.read_csv(folder / "incident_event_log.csv")
 
 # Show each column's data type and non-null count.
@@ -72,7 +73,6 @@ print(
 
 # Display key results in a native Mac dialog.
 # No files are saved and df is not changed.
-import subprocess
 
 display_missing = df.isna().sum() + df.eq("?").sum()
 
@@ -90,21 +90,4 @@ display_message = (
     f"across {display_unusual['number'].nunique()} incidents"
 )
 
-subprocess.run(
-    [
-        "osascript",
-        "-e",
-        """
-        on run argv
-            tell application "System Events"
-                activate
-                display dialog (item 1 of argv) ¬
-                    with title "COM774 CW1 — Inspection results" ¬
-                    buttons {"Done"} default button "Done"
-            end tell
-        end run
-        """,
-        display_message,
-    ],
-    check=True,
-)
+print(display_message)
