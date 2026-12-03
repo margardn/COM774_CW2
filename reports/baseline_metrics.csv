@@ -1,0 +1,2 @@
+model,training_records,validation_records,median_prediction_hours,MAE_hours,RMSE_hours,R2
+Median baseline,12795,3392,26.483333333333334,33.05102692610063,47.599270227140195,-0.0039499745266617925
