@@ -1,0 +1,27 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+
+display_name: COM774 Final Model Cloud Training
+experiment_name: com774-incident-resolution
+
+code: .
+
+command: >-
+  python train_cloud.py
+  --train-data ${{inputs.training_data}}
+  --test-data ${{inputs.test_data}}
+  --model-output ${{outputs.trained_model}}
+
+inputs:
+  training_data:
+    type: uri_file
+    path: azureml:incident-training-data:1
+  test_data:
+    type: uri_file
+    path: azureml:incident-test-data:1
+
+outputs:
+  trained_model:
+    type: uri_folder
+
+environment: azureml:com774-training:1
+compute: azureml:cpu-cluster
