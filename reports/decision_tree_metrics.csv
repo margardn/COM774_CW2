@@ -1,0 +1,2 @@
+model,max_depth,min_samples_leaf,training_records,validation_records,adjusted_predictions,MAE_hours,RMSE_hours,R2,MAE_improvement_percent
+Decision tree regression,5,20,12795,3392,0,65.47639760078907,79.83349891096225,-1.824111321896285,-98.10699905690946
