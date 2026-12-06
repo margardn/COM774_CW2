@@ -1,0 +1,2 @@
+model,alpha,training_records,validation_records,adjusted_predictions,MAE_hours,RMSE_hours,R2,MAE_improvement_percent
+Ridge regression,1.0,12795,3392,225,64.02878890011448,84.18057345599266,-2.1400404609881902,-93.7270785663561
