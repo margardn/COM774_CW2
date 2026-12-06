@@ -1,0 +1,3 @@
+name: com774-incident-resolution
+description: Predict IT incident resolution time in hours
+auth_mode: key

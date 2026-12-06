@@ -1,0 +1,5 @@
+name: com774-inference
+version: 1
+description: COM774 model inference environment
+image: mcr.microsoft.com/azureml/openmpi4.1.0-ubuntu22.04:latest
+conda_file: inference-conda.yml
