@@ -1,0 +1,2 @@
+model,criterion,max_depth,min_samples_leaf,training_records,validation_records,adjusted_predictions,MAE_hours,RMSE_hours,R2,MAE_improvement_percent
+Decision tree iteration 3,absolute_error,10,50,12795,3392,2,28.947919123427674,49.56691297844318,-0.0886674250776367,12.414463888965292
