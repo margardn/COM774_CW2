@@ -1,0 +1,2 @@
+checkpoint,original_training_incidents,new_labelled_incidents,combined_training_incidents,evaluation_incidents,champion_MAE_hours,challenger_MAE_hours,decision
+2016-05-20 10:51:00,16958,1785,18743,2290,130.41439228529842,130.11483988355167,ACCEPT

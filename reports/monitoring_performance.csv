@@ -1,0 +1,2 @@
+checkpoint,labelled_incidents,model_MAE_hours,baseline_MAE_hours,features_with_drift,performance_alert,retraining_trigger
+2016-05-20 10:51:00,1785,21.418384687208217,26.094234360410834,6,False,True
