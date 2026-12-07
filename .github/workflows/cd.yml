@@ -1,0 +1,136 @@
+name: COM774 Manually Triggered Delivery
+
+on:
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+concurrency:
+  group: com774-azure-deployment
+  cancel-in-progress: false
+
+jobs:
+  quality-check:
+    if: github.repository == 'margardn/COM774_CW2' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install numpy pandas scikit-learn joblib
+
+      - name: Run automated tests
+        run: |
+          python -m unittest discover -s tests -p "test_predict.py" -v
+          python -m unittest discover -s tests -p "test_quality_gate.py" -v
+
+      - name: Validate approved model metrics
+        run: |
+          python - <<'PY'
+          import pandas as pd
+          from src.quality_gate import passes_quality_gate
+
+          results = pd.read_csv("reports/final_test_metrics.csv").iloc[0]
+          candidate = results["MAE_hours"]
+          reference = results["baseline_MAE_hours"]
+
+          print(f"Candidate MAE: {candidate:.4f}")
+          print(f"Baseline MAE: {reference:.4f}")
+
+          if not passes_quality_gate(candidate, reference):
+              raise SystemExit("REJECTED: Quality gate failed")
+
+          print("ACCEPTED: Quality gate passed")
+          PY
+
+  deploy:
+    if: github.repository == 'margardn/COM774_CW2' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: quality-check
+    runs-on: [self-hosted, macOS, ARM64, com774-deployment]
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verify runner tools
+        run: |
+          command -v az
+          command -v python3
+          az extension show --name ml --query version -o tsv
+
+      - name: Verify Azure authentication
+        run: az account show --query "{Subscription:name,State:state}" -o table
+
+      - name: Verify registered model
+        run: |
+          az ml model show \
+            --name com774-incident-resolution \
+            --version 1 \
+            --resource-group rg-com774-cw2 \
+            --workspace-name mlw-com774-cw2 \
+            --query "{Name:name,Version:version}" -o table
+
+      - name: Create Azure endpoint
+        run: |
+          az ml online-endpoint create \
+            --file azure/endpoint.yml \
+            --resource-group rg-com774-cw2 \
+            --workspace-name mlw-com774-cw2 \
+            --query "{Name:name,Status:provisioning_state}" -o json
+
+      - name: Deploy approved model
+        run: |
+          az ml online-deployment create \
+            --file azure/deployment.yml \
+            --resource-group rg-com774-cw2 \
+            --workspace-name mlw-com774-cw2 \
+            --all-traffic \
+            --query "{Name:name,Status:provisioning_state}" -o json
+
+      - name: Verify deployment status
+        run: |
+          az ml online-deployment show \
+            --name model-v1 \
+            --endpoint-name com774-incident-resolution \
+            --resource-group rg-com774-cw2 \
+            --workspace-name mlw-com774-cw2 \
+            --query "{Model:model,Status:provisioning_state}" \
+            -o table
+
+      - name: Test deployed prediction endpoint
+        run: |
+          REQUEST_FILE="$(mktemp)"
+          trap 'rm -f "$REQUEST_FILE"' EXIT
+
+          printf '%s\n' '{"data":[{"contact_type":"Phone","location":"Unknown","category":"Unknown","subcategory":"Unknown","u_symptom":"Unknown","impact":"2 - Medium","urgency":"2 - Medium","assignment_group":"Unknown","observation_delay_hours":1.0}]}' > "$REQUEST_FILE"
+
+          az ml online-endpoint invoke \
+            --name com774-incident-resolution \
+            --request-file "$REQUEST_FILE" \
+            --resource-group rg-com774-cw2 \
+            --workspace-name mlw-com774-cw2 \
+            -o json | python3 -c '
+          import json, sys, math
+          result = json.load(sys.stdin)
+          if isinstance(result, str):
+              result = json.loads(result)
+          predictions = result["predicted_resolution_hours"]
+          assert len(predictions) == 1
+          assert math.isfinite(predictions[0])
+          assert predictions[0] >= 1.0
+          print("PASS: Endpoint returned a valid prediction")
+          print("Predicted resolution hours:", predictions[0])
+          '
